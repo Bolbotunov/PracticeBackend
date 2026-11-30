@@ -1,8 +1,9 @@
 import jwt from "jsonwebtoken";
 import { env } from "#src/lib/env.js";
+import { randomUUID } from "node:crypto";
 
 const signToken = (userId: string, secret: string, expiresIn: string) => {
-  return jwt.sign({ sub: userId }, secret, {
+  return jwt.sign({ sub: userId, jti: randomUUID() }, secret, {
     expiresIn: expiresIn as jwt.SignOptions["expiresIn"],
   });
 };

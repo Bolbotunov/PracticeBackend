@@ -4,6 +4,8 @@ import { useAuthStore } from "@/store/auth.store";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 type FetchOptions = RequestInit;
 
+const store = () => useAuthStore.getState();
+
 let refreshPromise: Promise<string | null> | null = null;
 
 export const apiFetch = async (
@@ -11,7 +13,7 @@ export const apiFetch = async (
   options: FetchOptions = {},
   isRetry = false,
 ): Promise<Response> => {
-  const { accessToken: token } = useAuthStore.getState();
+  const { accessToken: token } = store();
 
   const headers = new Headers(options.headers || {});
   if (!headers.has("Content-Type")) {
@@ -44,7 +46,7 @@ export const apiFetch = async (
 
           if (refreshRes.ok) {
             const data = await refreshRes.json();
-            useAuthStore.getState().setAccessToken(data.accessToken);
+            store().setAccessToken(data.accessToken);
             return data.accessToken;
           }
           return null;
@@ -61,7 +63,7 @@ export const apiFetch = async (
     if (newToken) {
       return apiFetch(endpoint, options, true);
     } else {
-      useAuthStore.getState().logout();
+      store().logout();
     }
   }
 

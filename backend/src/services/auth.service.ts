@@ -4,6 +4,7 @@ import { env } from "#src/lib/env.js";
 import { ConflictError, UnauthorizedError } from "#src/lib/errors.js";
 import { LoginInput, RegisterInput } from "#src/schemas/auth.schema.js";
 import { generateTokens } from "#src/utils/token.js";
+import { createRefreshToken } from "./refresh-token.service.js";
 
 export const registerUser = async (data: RegisterInput) => {
   const { email, password, name } = data;
@@ -40,6 +41,8 @@ export const loginUser = async (data: LoginInput) => {
   }
 
   const tokens = generateTokens(user.id);
+  await createRefreshToken(user.id, tokens.refreshToken);
+
   const { passwordHash: _, ...safeUser } = user;
 
   return { user: safeUser, ...tokens };
