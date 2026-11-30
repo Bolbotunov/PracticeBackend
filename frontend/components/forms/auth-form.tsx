@@ -23,6 +23,12 @@ type AuthFormProps = {
   mode: "login" | "register";
 };
 
+const defaultValues = {
+  name: "",
+  email: "",
+  password: "",
+};
+
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
   const { accessToken, setAccessToken, isLoading: isAuthLoading } = useAuth();
@@ -43,11 +49,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   } = useForm<AuthFormData>({
     resolver: zodResolver(isLogin ? loginSchema : registerSchema),
     mode: "onChange",
-    defaultValues: {
-      name: "",
-      email: "",
-      password: "",
-    },
+    defaultValues,
   });
 
   if (isAuthLoading) {
@@ -183,14 +185,20 @@ export function AuthForm({ mode }: AuthFormProps) {
         {isLogin ? (
           <>
             Нет аккаунта?{" "}
-            <Link href={AUTH.REGISTER} className="text-[var(--color-text-default)] underline hover:text-[var(--color-text-muted)]">
+            <Link
+              href={AUTH.REGISTER}
+              className="text-[var(--color-text-default)] underline hover:text-[var(--color-text-muted)]"
+            >
               Зарегистрироваться
             </Link>
           </>
         ) : (
           <>
             Уже есть аккаунт?{" "}
-            <Link href={AUTH.LOGIN} className="text-[var(--color-text-default)] underline hover:text-[var(--color-text-muted)]">
+            <Link
+              href={AUTH.LOGIN}
+              className="text-[var(--color-text-default)] underline hover:text-[var(--color-text-muted)]"
+            >
               Войти
             </Link>
           </>

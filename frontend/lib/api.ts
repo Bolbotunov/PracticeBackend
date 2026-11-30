@@ -1,29 +1,17 @@
 import { AUTH } from "./paths";
+import { useAuthStore } from "@/store/auth.store";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 type FetchOptions = RequestInit;
 
-let getAccessToken: () => string | null = () => null;
-let setAccessToken: (token: string | null) => void = () => {};
-let onSessionExpired: () => void = () => {};
 let refreshPromise: Promise<string | null> | null = null;
-
-export const configureApi = (config: {
-  getToken: () => string | null;
-  setToken: (token: string | null) => void;
-  onExpired: () => void;
-}) => {
-  getAccessToken = config.getToken;
-  setAccessToken = config.setToken;
-  onSessionExpired = config.onExpired;
-};
 
 export const apiFetch = async (
   endpoint: string,
   options: FetchOptions = {},
   isRetry = false,
 ): Promise<Response> => {
-  const token = getAccessToken();
+  const { accessToken: token } = useAuthStore.getState();
 
   const headers = new Headers(options.headers || {});
   if (!headers.has("Content-Type")) {
@@ -56,7 +44,7 @@ export const apiFetch = async (
 
           if (refreshRes.ok) {
             const data = await refreshRes.json();
-            setAccessToken(data.accessToken);
+            useAuthStore.getState().setAccessToken(data.accessToken);
             return data.accessToken;
           }
           return null;
@@ -73,8 +61,7 @@ export const apiFetch = async (
     if (newToken) {
       return apiFetch(endpoint, options, true);
     } else {
-      setAccessToken(null);
-      onSessionExpired();
+      useAuthStore.getState().logout();
     }
   }
 

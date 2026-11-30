@@ -1,16 +1,9 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  ReactNode,
-  useRef,
-  useCallback,
-} from "react";
-import { apiFetch, configureApi } from "@/lib/api";
+import { createContext, useContext, useEffect, ReactNode } from "react";
+import { apiFetch } from "@/lib/api";
 import { AUTH } from "@/lib/paths";
+import { useAuthStore } from "@/store/auth.store";
 import { useRouter } from "next/navigation";
 
 interface AuthContextType {
@@ -23,25 +16,11 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [accessToken, setAccessTokenState] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const tokenRef = useRef<string | null>(null);
-
-  const setAccessToken = useCallback((token: string | null) => {
-    tokenRef.current = token;
-    setAccessTokenState(token);
-  }, []);
-
-  useEffect(() => {
-    configureApi({
-      getToken: () => tokenRef.current,
-      setToken: setAccessToken,
-      onExpired: () => {
-        setAccessToken(null);
-        router.push(AUTH.LOGIN);
-      },
-    });
-  }, [setAccessToken, router]);
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const isLoading = useAuthStore((state) => state.isLoading);
+  const setAccessToken = useAuthStore((state) => state.setAccessToken);
+  const setIsLoading = useAuthStore((state) => state.setIsLoading);
+  const logout = useAuthStore((state) => state.logout);
 
   useEffect(() => {
     const initAuth = async () => {
@@ -61,7 +40,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     initAuth();
-  }, [setAccessToken]);
+  }, [setAccessToken, setIsLoading]);
+
+  useEffect(() => {
+    if (!isLoading && !accessToken) {
+      const path = window.location.pathname;
+      if (path !== AUTH.LOGIN && path !== AUTH.REGISTER) {
+        router.push(AUTH.LOGIN);
+      }
+    }
+  }, [accessToken, isLoading, router]);
 
   return (
     <AuthContext.Provider value={{ accessToken, setAccessToken, isLoading }}>
