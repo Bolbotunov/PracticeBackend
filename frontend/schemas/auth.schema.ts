@@ -1,4 +1,4 @@
-import { PASSWORD_MIN_LENGTH } from "@/lib/constants";
+import { PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH } from "@/lib/constants";
 import { z } from "zod";
 
 export const baseAuthSchema = {
@@ -6,7 +6,8 @@ export const baseAuthSchema = {
   password: z
     .string()
     .min(1, "Пароль обязателен")
-    .min(PASSWORD_MIN_LENGTH, "Пароль должен содержать минимум 8 символов"),
+    .min(PASSWORD_MIN_LENGTH, "Пароль должен содержать минимум 8 символов")
+    .max(PASSWORD_MAX_LENGTH, "Пароль должен содержать максимум 16 символов"),
 };
 
 export const loginSchema = z.object({ ...baseAuthSchema });
