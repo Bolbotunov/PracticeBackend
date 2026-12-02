@@ -6,6 +6,7 @@ import morgan from "morgan";
 import swaggerUi from "swagger-ui-express";
 import authRoutes from "#src/routes/auth.routes.js";
 import { errorHandler } from "#src/middleware/errorHandler.js";
+import { generalLimiter } from "#src/middleware/rateLimiter.js";
 import { env } from "#src/lib/env.js";
 import { swaggerSpec } from "#src/lib/swagger.js";
 import { AUTH } from "#src/lib/paths.js";
@@ -21,6 +22,8 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 app.use(morgan("dev"));
+
+app.use(generalLimiter);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec, { explorer: true }));
 
